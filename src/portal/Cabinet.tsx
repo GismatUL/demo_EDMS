@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, NavLink, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, BadgeCheck, Bell, Check, FileText, MessageCircle, Plus } from 'lucide-react'
 import { Vereq } from '../components/Vereq'
@@ -16,9 +16,11 @@ const TON = ['mavi', 'petrol', 'benov', 'yasil']
 
 /** Şəxsi kabinetin bütün səhifələri üçün ortaq başlıq və bölmələr */
 function Kabinet({ basliq, alt, children }: { basliq: string; alt?: string; children: ReactNode }) {
-  const { gorunen, sessiya, personOf } = useStore(), n = gorunen.filter(mesajGozleyir).length
+  const { gorunen, sessiya, personOf } = useStore(), n = gorunen.filter(mesajGozleyir).length, tab = useRef<HTMLElement>(null)
+  // Dar ekranda aktiv bölmə görünən yerə çəkilir
+  useEffect(() => { const t = tab.current, x = t?.querySelector<HTMLElement>('.active'); if (t && x) t.scrollLeft = x.offsetLeft - t.offsetLeft - (t.clientWidth - x.offsetWidth) / 2 }, [])
   return <div className="p-in p-sec"><div className="head"><div><h1>{basliq}</h1>{alt && <p>{alt}</p>}</div><Link className="btn primary" to="/portal/muraciet"><Plus size={17} />Yeni müraciət</Link></div>
-    <nav className="p-tab" aria-label="Kabinet bölmələri"><NavLink to="/portal/kabinet" end>İcmal</NavLink><NavLink to="/portal/kabinet/muracietler">Müraciətlər{n > 0 && <i>{n}</i>}</NavLink><NavLink to="/portal/kabinet/sorgular">Sorğular və qəbul</NavLink><NavLink to="/portal/kabinet/bildirisler">Bildirişlər</NavLink><NavLink to="/portal/kabinet/profil">Profilim</NavLink></nav>
+    <nav className="p-tab" ref={tab} aria-label="Kabinet bölmələri"><NavLink to="/portal/kabinet" end>İcmal</NavLink><NavLink to="/portal/kabinet/muracietler">Müraciətlər{n > 0 && <i>{n}</i>}</NavLink><NavLink to="/portal/kabinet/sorgular">Sorğular və qəbul</NavLink><NavLink to="/portal/kabinet/bildirisler">Bildirişlər</NavLink><NavLink to="/portal/kabinet/profil">Profilim</NavLink></nav>
     {personOf(sessiya!.personId!).email.toLowerCase() !== sessiya!.email && <div className="note mavi blk p-ara">Bu hesabdan göndərilən müraciətlər göstərilir. Başqa ünvandan və ya kağızla verdiyiniz müraciətlər şəxsiyyətiniz əlavə yoxlanıldıqdan sonra görünəcək.</div>}
     {children}</div>
 }
