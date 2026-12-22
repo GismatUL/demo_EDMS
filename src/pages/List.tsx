@@ -6,6 +6,7 @@ import { aciq, adSoyad, gecikib, meseleler, qalan, tekrar, tezlikle, useStore } 
 import { ICRACILAR, NOVLER, RAYONLAR, STATUSLAR, topicAd, TOPICS, USULLAR } from '../data/refs'
 import type { App } from '../data/types'
 import { addDays, fmt, fold, TODAY } from '../util'
+import { TEL_RE, telTam, telYaz } from '../tel'
 
 const GORUNUS: [string, string, (a: App) => boolean][] = [
   ['', 'Hamısı', () => true],
@@ -31,7 +32,9 @@ export default function List() {
   const [sk, sd] = (g('sira') || 'tarix-d').split('-')
 
   const filtered = useMemo(() => {
-    const q = fold(g('q')), dan = g('dan') || (g('dovr') ? addDays(TODAY, 1 - Number(g('dovr'))) : '')
+    const yaz = g('q').trim(), nomre = /^[+\d\s()-]+$/.test(yaz) ? telTam(telYaz(yaz)) : ''
+    // Telefon istənilən yazılışda axtarılır: +994 50…, 050 111 22 33
+    const q = TEL_RE.test(nomre) ? nomre : fold(g('q')), dan = g('dan') || (g('dovr') ? addDays(TODAY, 1 - Number(g('dovr'))) : '')
     return apps.filter(a => {
       const p = personOf(a.personId)
       return (!g('movzu') || a.topicId === Number(g('movzu'))) && (!g('status') || a.status === g('status')) && (!g('nov') || a.nov === g('nov'))

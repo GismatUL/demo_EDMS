@@ -16,5 +16,4 @@ const MAP: Record<string, string> = { ə: 'e', ı: 'i', ö: 'o', ü: 'u', ş: 's
 /** "ismayilov" yazanda "İsmayılov" da tapılsın */
 export const fold = (s: string) => s.toLocaleLowerCase('az').replace(/[əıöüşçğ]/g, c => MAP[c])
 export const FIN_RE = /^[0-9A-HJ-NP-Z]{7}$/
-export const TEL_RE = /^0\d{9}$/
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/

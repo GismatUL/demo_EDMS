@@ -50,3 +50,7 @@ Portalda FİN tək kifayət etmir: əks halda hər kəs başqasının ünvanın�
 ## Test istifadəçisi
 
 Məlumat `test-user.json` faylındadır və sahibinin razılığı ilə istifadə olunur. Başqa şəxslə sınamaq üçün faylı dəyişib yenidən yığın. Faylı silsəniz, uydurma şəxs (`5NMN888`) işlədilir.
+
+## Mobil nömrələr
+
+Qəbul olunan operator kodları: 050, 051, 010 (Azercell), 055, 099 (Bakcell), 070, 077 (Nar), 060 (Naxtel). Siyahı `src/tel.ts` faylındadır. `+994 50 111 22 33` və `(050) 111-22-33` kimi yazılışlar da qəbul olunur, nömrə `0501112233` şəklində saxlanılır.

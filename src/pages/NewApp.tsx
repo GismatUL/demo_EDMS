@@ -9,7 +9,9 @@ import { YonForm } from '../components/Yonlendirme'
 import { bosDraft, yoxla } from '../routing'
 import { NOVLER, QRUPLAR, RAHBARLER, RAYONLAR, TOPICS, USULLAR } from '../data/refs'
 import type { Elaqe, Nov, Person } from '../data/types'
-import { EMAIL_RE, FIN_RE, fmt, fold, TEL_RE, TODAY } from '../util'
+import { EMAIL_RE, FIN_RE, fmt, fold, TODAY } from '../util'
+import { TelInput } from '../components/TelInput'
+import { telFmt, telTam, telXeta } from '../tel'
 
 const BOS = { ad: '', soyad: '', ata: '', cins: '', dogum: '', rayon: '', unvan: '', tel: '', email: '' }
 type P = typeof BOS
@@ -52,7 +54,8 @@ export default function NewApp() {
     if (!p.ad.trim()) n.ad = 'Adı daxil edin'
     if (!p.soyad.trim()) n.soyad = 'Soyadı daxil edin'
     if (!p.cins) n.cins = 'Cinsi seçin'
-    if (p.tel && !TEL_RE.test(p.tel)) n.tel = 'Nömrəni 0501112233 formatında daxil edin'
+    const tel = telTam(p.tel)
+    if (tel && telXeta(tel)) n.tel = telXeta(tel)
     if (p.email && !EMAIL_RE.test(p.email)) n.email = 'E-poçt ünvanını düzgün daxil edin'
     if (finYox && !p.tel && !p.email) n.tel = 'FİN sorğusu üçün telefon və ya e-poçt lazımdır'
     if (!f.date) n.date = 'Tarixi daxil edin'
@@ -69,7 +72,7 @@ export default function NewApp() {
     if (Object.keys(n).length) { setTimeout(() => form.current?.querySelector<HTMLElement>('.field.err input, .field.err select, .field.err textarea')?.focus()); return }
     // FİN reyestrdə axtarılmasa da, bazadakı eyni FİN-li şəxs ikinci dəfə yaradılmır
     const mov = existing ?? (!finYox ? people.find(x => x.fin === fin) : undefined)
-    const kisi: Person = { ...p, cins: p.cins as Person['cins'], id: mov?.id ?? 'n' + Date.now(), fin: finYox ? null : fin, verified: found?.verified ?? false }
+    const kisi: Person = { ...p, tel, cins: p.cins as Person['cins'], id: mov?.id ?? 'n' + Date.now(), fin: finYox ? null : fin, verified: found?.verified ?? false }
     const a = register({ nov: f.nov as Nov, usul: f.usul, topicId: Number(f.topic), sub: f.sub, subyekt: f.subyekt, qisa: f.qisa.trim(), metn: f.metn || f.qisa, files, elaqe: link.e, esasId: link.id, yon, date: f.date }, kisi, 'Müraciət qeydiyyata alındı')
     nav('/muracietler/' + a.id)
   }
@@ -92,7 +95,7 @@ export default function NewApp() {
         <div className="form">{inp('soyad', 'Soyadı', { req: true, lock: true })}{inp('ad', 'Adı', { req: true, lock: true })}{inp('ata', 'Ata adı', { lock: true })}
           <Field label="Cinsi" req err={err.cins}><select value={p.cins} disabled={kilid} onChange={e => up('cins', e.target.value)}><option value="">Seçin</option><option>Kişi</option><option>Qadın</option></select></Field>
           {inp('dogum', 'Doğum tarixi', { type: 'date', lock: true })}<Field label="Rayon/şəhər"><select value={p.rayon} onChange={e => up('rayon', e.target.value)}><option value="">Seçin</option>{RAYONLAR.map(r => <option key={r}>{r}</option>)}</select></Field>
-          {inp('unvan', 'Ünvan')}{inp('tel', 'Mobil', { ph: '0501112233' })}{inp('email', 'Şəxsi e-poçt')}</div>
+          {inp('unvan', 'Ünvan')}<Field label="Mobil" err={err.tel}><TelInput value={p.tel} onChange={v => up('tel', v)} /></Field>{inp('email', 'Şəxsi e-poçt')}</div>
         <details><summary>Əlavə məlumatlar</summary><div className="form">{sel('huquqi', 'Hüquqi statusu', ['AR Vətəndaşı', 'Əcnəbi və ya vətəndaşlığı olmayan'])}{sel('temsil', 'Təmsilçi', ['Müraciətçi', 'Nümayəndə', 'Vəkil'])}{sel('kimBare', 'Barəsində müraciət olunan şəxs', ['Özü', 'Övladı', 'Həyat yoldaşı', 'Atası', 'Anası', 'Qardaşı', 'Bacısı', 'Digər'])}{sel('qrup', 'Əhali qrupu', QRUPLAR)}</div></details>
       </Panel>
       <Panel title="Müraciət"><div className="form">
@@ -113,7 +116,7 @@ export default function NewApp() {
           <div className="radios">{meseleler(evvelki).map(l => { const b = l.find(x => !tekrar(x)) ?? l.at(-1)!; return <label key={b.id} className={link.id === b.id ? 'on' : ''}><input type="radio" name="l" checked={link.id === b.id} onChange={() => { setLink({ e: 'Təkrar', id: b.id }); setF(x => ({ ...x, topic: String(b.topicId), sub: b.sub, subyekt: b.subyekt, qisa: x.qisa || b.qisa })); setErr(x => ({ ...x, topic: '', sub: '', qisa: '' })) }} /><span><b>{b.qisa}</b>{l.length} müraciət, sonuncusu {fmt(l[0].date)} <StatusTag s={l[0].status} /></span></label> })}
             <label className={link.id ? '' : 'on'}><input type="radio" name="l" checked={!link.id} onChange={() => setLink({ e: 'İlkin', id: null })} /><span><b>Yeni məsələdir</b>İlkin müraciət kimi qeydiyyata alınır</span></label></div>
           {link.id && <label className="field"><span>Əlaqənin növü</span><select value={link.e} onChange={e => setLink(l => ({ ...l, e: e.target.value as Elaqe }))}><option>Təkrar</option><option>Dublikat</option><option>Əlaqəli</option></select></label>}</div></>
-          : ehtimal.length ? <div className="pad"><p className="hint">Oxşar şəxslər tapıldı. Eyni adamdırsa, seçin:</p>{ehtimal.map(x => <button type="button" key={x.id} className="cand" onClick={() => doldur(x)}><b>{adSoyad(x)}</b><span>{x.fin ?? 'FİN yoxdur'}, {x.rayon}, {appsOf(x.id).length} müraciət</span><ElaqeTag a={appsOf(x.id)[0]} /></button>)}</div>
+          : ehtimal.length ? <div className="pad"><p className="hint">Oxşar şəxslər tapıldı. Eyni adamdırsa, seçin:</p>{ehtimal.map(x => <button type="button" key={x.id} className="cand" onClick={() => doldur(x)}><b>{adSoyad(x)}</b><span>{x.fin ?? 'FİN yoxdur'}, {x.rayon}, {x.tel && telFmt(x.tel) + ', '} {appsOf(x.id).length} müraciət</span><ElaqeTag a={appsOf(x.id)[0]} /></button>)}</div>
             : <div className="empty sm"><p>{axtaris === 'tapildi' ? 'Bu şəxsin əvvəlki müraciəti yoxdur.' : 'FİN, telefon, e-poçt və ya ad-soyad üzrə yoxlanılır.'}</p></div>}
       </Panel></div>
     </div>

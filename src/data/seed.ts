@@ -4,6 +4,7 @@ import { SABLONLAR } from '../cavab'
 import { HUQUQLAR } from './huquq'
 import { addDays, TODAY } from '../util'
 import { TEST_USER } from './testUser'
+import { KODLAR } from '../tel'
 
 // Bütün şəxslər, FİN-lər, nömrələr və müraciətlər uydurmadır (test istifadəçisi üçün bax: testUser.ts).
 let s = 20261222
@@ -24,7 +25,7 @@ const person = (i: number, o: Partial<Person> = {}): Person => {
     cins: q ? 'Qadın' : 'Kişi',
     dogum: `${1950 + Math.floor(rnd() * 50)}-${String(1 + Math.floor(rnd() * 12)).padStart(2, '0')}-${String(1 + Math.floor(rnd() * 28)).padStart(2, '0')}`,
     rayon: pick(RAYONLAR), unvan: `Nümunə küç., ev ${1 + Math.floor(rnd() * 90)}`,
-    tel: '05000000' + String(i).padStart(2, '0'), email: `vetendas${i}@example.com`, verified: true, ...o,
+    tel: KODLAR[i % KODLAR.length] + String(i).padStart(7, '0'), email: `vetendas${i}@example.com`, verified: true, ...o,
   }
 }
 

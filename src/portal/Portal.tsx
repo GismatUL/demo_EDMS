@@ -4,11 +4,13 @@ import { ArrowRight, BadgeCheck, CalendarDays, CheckCircle2, FileQuestion, FileT
 import '../portal.css'
 import { Field } from '../components/ui'
 import { adSoyad, useStore } from '../store'
-import { EMAIL_RE, FIN_RE, TEL_RE, TODAY } from '../util'
+import { EMAIL_RE, FIN_RE, TODAY } from '../util'
 import { BAXILMIR, ELAQE, izah, MERKEZLER, merheleAd } from './data'
 import Submit from './Submit'
 import { MyApps, MyProfile, MyRequests, Notifications, Overview, Track } from './Cabinet'
 import { sexsGetir, tesdiqSorgusu } from '../api/client'
+import { TelInput } from '../components/TelInput'
+import { telTam, telXeta } from '../tel'
 import { ataAdi } from '../cavab'
 import { TEST_USER } from '../data/testUser'
 import type { Person } from '../data/types'
@@ -101,9 +103,10 @@ function Profile() {
     const n: Record<string, string> = {}
     if (!FIN_RE.test(f.fin)) n.fin = 'FİN 7 simvoldan ibarət olmalıdır'
     if (!f.dogum) n.dogum = 'Doğum tarixini daxil edin'
-    if (p && !TEL_RE.test(f.tel)) n.tel = 'Nömrəni 0501112233 formatında daxil edin'
+    const tel = telTam(f.tel)
+    if (p && telXeta(tel)) n.tel = telXeta(tel)
     setErr(n); if (Object.keys(n).length) return
-    if (p) return profilTamamla(p, f.tel)
+    if (p) return profilTamamla(p, tel)
     setYuk(true); const r = await sexsGetir(tesdiqSorgusu(f.fin, f.dogum)); setYuk(false)
     // Hansı sahənin səhv olduğu deyilmir ki, başqasının məlumatı öyrənilə bilməsin
     if (r) setP(r); else setErr({ umumi: 'Bu FİN və doğum tarixi üzrə məlumat tapılmadı. Şəxsiyyət vəsiqəsindəki kimi yazdığınızı yoxlayın.' })
@@ -111,7 +114,7 @@ function Profile() {
   return <form className="p-kart" onSubmit={yolla} noValidate><h1>Şəxsi məlumatlarınızı tamamlayın</h1><p>FİN və doğum tarixinizi yazın, qalan məlumat reyestrdən gətiriləcək. Bu addım məcburidir və bir dəfə edilir.</p>
     <div className="form two"><Field label="FİN" req err={err.fin} hint="Şəxsiyyət vəsiqəsindəki 7 simvollu kod"><input value={f.fin} maxLength={7} disabled={yuk} autoComplete="off" onChange={e => up('fin', e.target.value.replace(/[iıİ]/g, 'I').toUpperCase().replace(/[^A-Z0-9]/g, ''))} /></Field><Field label="Doğum tarixi" req err={err.dogum}><input type="date" max={TODAY} disabled={yuk} value={f.dogum} onChange={e => up('dogum', e.target.value)} /></Field></div>
     <div aria-live="polite">{p && <div className="p-rey"><p><BadgeCheck size={18} /><b>Məlumat reyestrdən gətirildi</b></p><dl><dt>Soyadı</dt><dd>{p.soyad}</dd><dt>Adı</dt><dd>{p.ad}</dd><dt>Ata adı</dt><dd>{ataAdi(p)}</dd><dt>Cinsi</dt><dd>{p.cins}</dd><dt>Qeydiyyat ünvanı</dt><dd>{p.rayon}, {p.unvan}</dd></dl></div>}</div>
-    {p && <Field label="Mobil" req err={err.tel} hint="Bildirişlər SMS ilə də göndərilir"><input value={f.tel} inputMode="tel" placeholder="0501112233" maxLength={10} onChange={e => up('tel', e.target.value)} /></Field>}
+    {p && <Field label="Mobil" req err={err.tel} hint="Bildirişlər SMS ilə də göndərilir"><TelInput value={f.tel} onChange={v => up('tel', v)} /></Field>}
     {err.umumi && <p className="yerr" role="alert">{err.umumi}</p>}<button className="btn primary big" disabled={yuk}>{p ? 'Təsdiqlə və davam et' : yuk ? 'Yoxlanılır…' : 'Məlumatlarımı gətir'}</button>
     {!p && <div className="p-num"><b>Nümunə məlumat</b>{[[TEST_USER.fin!, TEST_USER.dogum, TEST_USER.tel, 'Test istifadəçi'], ['5NMN555', '1988-03-14', '0500000055', 'Kərimli Nigar'], ['5NMN777', '1990-06-11', '0500000090', 'Səfərova Aytən']].map(([fin, dogum, tel, ad]) => <button type="button" key={fin} disabled={yuk} onClick={() => { setF({ fin, dogum, tel }); setErr({}) }}>{ad}<span>{fin}</span></button>)}</div>}
   </form>

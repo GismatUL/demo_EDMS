@@ -4,10 +4,12 @@ import { ArrowLeft, ArrowRight, BadgeCheck, Bell, Check, FileText, MessageCircle
 import { Vereq } from '../components/Vereq'
 import { Yazisma } from '../components/Yazisma'
 import { Field } from '../components/ui'
+import { TelInput } from '../components/TelInput'
+import { telTam, telXeta } from '../tel'
 import { ataAdi } from '../cavab'
 import { useStore } from '../store'
 import type { App } from '../data/types'
-import { fmt, fmtUzun, TEL_RE } from '../util'
+import { fmt, fmtUzun } from '../util'
 import { bildirisler, izah, MERHELE, merhele, merheleAd, mesajGozleyir } from './data'
 
 const TON = ['mavi', 'petrol', 'benov', 'yasil']
@@ -65,10 +67,10 @@ export function Notifications() {
 export function MyProfile() {
   const { sessiya, personOf, profilYenile } = useStore(), p = personOf(sessiya!.personId!)
   const [tel, setTel] = useState(p.tel), [usul, setUsul] = useState(p.bildiris ?? ['E-poçt', 'SMS']), [err, setErr] = useState('')
-  const yolla = (e: FormEvent) => { e.preventDefault(); if (!TEL_RE.test(tel)) return setErr('Nömrəni 0501112233 formatında daxil edin'); profilYenile(tel, usul) }
+  const yolla = (e: FormEvent) => { e.preventDefault(); const t = telTam(tel), x = telXeta(t); if (x) return setErr(x); profilYenile(t, usul) }
   return <Kabinet basliq="Profilim"><div className="p-pro">
     <section className="panel"><header><div><h2><BadgeCheck size={18} />Şəxsi məlumat</h2><p>Reyestrdən gətirilib və burada dəyişdirilmir</p></div></header><dl><dt>Soyadı, adı</dt><dd>{p.soyad} {p.ad}</dd><dt>Ata adı</dt><dd>{ataAdi(p) || '—'}</dd><dt>FİN</dt><dd>{p.fin}</dd><dt>Doğum tarixi</dt><dd>{fmt(p.dogum)}</dd><dt>Qeydiyyat ünvanı</dt><dd>{[p.rayon, p.unvan].filter(Boolean).join(', ')}</dd></dl></section>
-    <form className="panel" onSubmit={yolla} noValidate><header><div><h2>Əlaqə və bildirişlər</h2><p>Hesab: {sessiya!.email}</p></div></header><div className="pad p-frm"><Field label="Mobil" req err={err}><input inputMode="tel" maxLength={10} value={tel} onChange={e => { setTel(e.target.value); setErr('') }} /></Field>
+    <form className="panel" onSubmit={yolla} noValidate><header><div><h2>Əlaqə və bildirişlər</h2><p>Hesab: {sessiya!.email}</p></div></header><div className="pad p-frm"><Field label="Mobil" req err={err}><TelInput value={tel} onChange={v => { setTel(v); setErr('') }} /></Field>
       <fieldset><legend>Bildirişləri necə alım?</legend>{['E-poçt', 'SMS'].map(u => <label className="chk sade" key={u}><input type="checkbox" checked={usul.includes(u)} disabled={usul.length === 1 && usul[0] === u} onChange={e => setUsul(e.target.checked ? [...usul, u] : usul.filter(x => x !== u))} />{u}</label>)}</fieldset><button className="btn primary">Yadda saxla</button></div></form>
   </div></Kabinet>
 }

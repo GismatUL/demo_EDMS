@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Check, FileText, PenLine, Send } from 'lucide-react'
 import { ElaqeTag, FinTag, Muddet, MuracietIzi, Panel, StatusTag } from '../components/ui'
 import { adSoyad, meseleler, tekrar, useStore } from '../store'
+import { telFmt } from '../tel'
 import { Yazisma } from '../components/Yazisma'
 import { CavabPanel } from '../components/Vereq'
 import { SebebDialog, YonDialog, YonYolu } from '../components/Yonlendirme'
@@ -80,7 +81,7 @@ function Body({ a }: { a: App }) {
             {secim !== 'İlkin' && <label className="field"><span>Bağlandığı müraciət</span><select value={esas} onChange={e => setEsas(e.target.value)}>{uygun.map(x => <option key={x.id} value={x.id}>{x.no}, {fmt(x.date)}: {x.qisa}</option>)}</select><small>Əsas: eyni FİN{apps.find(x => x.id === esas)?.topicId === a.topicId && ', eyni mövzu'}{apps.find(x => x.id === esas)?.subyekt === a.subyekt && ', eyni qurum'}</small></label>}
             <button className="btn primary full" disabled={!deyisib} onClick={() => decide(a.id, secim, secim === 'İlkin' ? null : esas)}>{deyisib ? 'Qərarı yadda saxla' : 'Qərar saxlanılıb'}</button>
           </div></Panel>}
-        <Panel title="Müraciət edən"><dl><dt>Ad, soyad</dt><dd>{adSoyad(p)}{p.ata && `, ${p.ata}`}</dd><dt>FİN</dt><dd><FinTag p={p} /></dd><dt>Doğum tarixi</dt><dd>{fmt(p.dogum)}</dd><dt>Ünvan</dt><dd>{[p.rayon, p.unvan].filter(Boolean).join(', ') || '—'}</dd><dt>Mobil</dt><dd>{p.tel || '—'}</dd><dt>E-poçt</dt><dd>{p.email || '—'}</dd></dl></Panel>
+        <Panel title="Müraciət edən"><dl><dt>Ad, soyad</dt><dd>{adSoyad(p)}{p.ata && `, ${p.ata}`}</dd><dt>FİN</dt><dd><FinTag p={p} /></dd><dt>Doğum tarixi</dt><dd>{fmt(p.dogum)}</dd><dt>Ünvan</dt><dd>{[p.rayon, p.unvan].filter(Boolean).join(', ') || '—'}</dd><dt>Mobil</dt><dd>{telFmt(p.tel) || '—'}</dd><dt>E-poçt</dt><dd>{p.email || '—'}</dd></dl></Panel>
         <Panel title="Qeydiyyat məlumatları"><dl><dt>Növ</dt><dd>{a.nov}</dd><dt>Üsul</dt><dd>{a.usul}</dd><dt>Mövzu</dt><dd>{topicAd(a.topicId)}</dd><dt>Alt mövzu</dt><dd>{a.sub}</dd><dt>Şikayət olunan subyekt</dt><dd>{a.subyekt || '—'}</dd><dt>Əlaqə</dt><dd><ElaqeTag a={a} />{esasApp && <> <Link to={'/muracietler/' + esasApp.id}>{esasApp.no}</Link></>}</dd><dt>Son icra müddəti</dt><dd>{fmt(a.due)}</dd></dl></Panel>
       </div>
     </div>
