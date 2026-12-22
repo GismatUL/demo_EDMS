@@ -58,7 +58,7 @@ function Body({ a }: { a: App }) {
         {viza && <button className="btn primary" onClick={() => axin(a.id, x => vizaVer(x, viza.id, user), 'Viza verildi')}><Check size={16} />Viza ver</button>}
         {imza && <button className="btn primary" onClick={() => axin(a.id, x => imzala(x, imza.id, user), 'Cavab imzalandı, müraciət bağlandı')}>İmzala və bağla</button>}
       </div></div>
-    {step >= 0 ? <ol className="steps">{ADDIM.map((s, i) => <li key={s} className={i < step || a.status === 'İcra olunub' ? 'ok' : i === step ? 'cari' : ''} aria-current={i === step ? 'step' : undefined}><i>{i < step || a.status === 'İcra olunub' ? <Check size={13} /> : i + 1}</i>{s}</li>)}</ol>
+    {step >= 0 ? <ol className="steps">{ADDIM.map((s, i) => <li key={s} className={i < step || a.status === 'İcra olunub' ? 'ok' : i === step ? 'cari' : ''} aria-current={i === step ? 'step' : undefined}><i>{i < step || a.status === 'İcra olunub' ? <Check size={13} /> : i + 1}</i><span>{s}</span></li>)}</ol>
       : <div className="note sari"><b>Vətəndaşın FİN-i hələ alınmayıb.</b> Müraciətin nömrəsi və tarixi saxlanılıb. FİN daxil olduqdan sonra şəxs müəyyənləşdirilir və müraciət icraya yönəldilir.</div>}
     {qayidan && <div className="note oxra"><b>{qayidan.tip === 'Viza üçün' ? 'Vizadan imtina edilib' : 'İmzadan geri qaytarılıb'} ({qayidan.kime}):</b> {qayidan.sebeb}</div>}
     <div className="g21">
@@ -70,7 +70,7 @@ function Body({ a }: { a: App }) {
         <section className="panel">
           <div className="tabs in">{([['metn', 'Müraciətin mətni'], ['diger', `Digər müraciətləri (${diger.length})`], ['tarixce', 'Əməliyyat tarixçəsi']] as const).map(([k, l]) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}</div>
           {tab === 'metn' && <div className="metn"><p>{a.metn}</p><h3>Əlavə olunmuş sənədlər</h3>{a.files.length ? <ul className="files">{a.files.map(f => <li key={f}><FileText size={16} />{f}</li>)}</ul> : <p className="muted">Sənəd yoxdur</p>}</div>}
-          {tab === 'diger' && (diger.length ? <div className="scroll"><table><tbody>{diger.map(x => <tr key={x.id}><td className="nw"><Link to={'/muracietler/' + x.id}>{x.no}</Link><small>{fmt(x.date)}</small></td><td>{x.qisa}<small>{topicAd(x.topicId)}</small></td><td><ElaqeTag a={x} /></td><td className="nw"><StatusTag s={x.status} /></td></tr>)}</tbody></table></div> : <div className="empty"><p>Başqa müraciəti yoxdur.</p></div>)}
+          {tab === 'diger' && (diger.length ? <div className="scroll"><table className="kx"><tbody>{diger.map(x => <tr key={x.id}><td className="nw"><Link to={'/muracietler/' + x.id}>{x.no}</Link><small>{fmt(x.date)}</small></td><td className="mz0">{x.qisa}<small>{topicAd(x.topicId)}</small></td><td><ElaqeTag a={x} /></td><td className="nw"><StatusTag s={x.status} /></td></tr>)}</tbody></table></div> : <div className="empty"><p>Başqa müraciəti yoxdur.</p></div>)}
           {tab === 'tarixce' && <ol className="tarix">{[...a.tarixce].reverse().map((h, i) => <li key={i}><b>{h.ne}</b><span>{fmt(h.date)}, {h.kim}</span></li>)}</ol>}
         </section>
       </div>

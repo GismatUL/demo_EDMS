@@ -17,6 +17,8 @@ import Guide from './pages/Guide'
 import Portal from './portal/Portal'
 import { EMEKDASLAR } from './data/refs'
 import { gozleyen } from './routing'
+import { MenyuDuyme, SehifeBasi, useMenyu } from './components/Menyu'
+import './mobile.css'
 
 function Shell() {
   const { mails, toast, apps, user, setUser, sorgular } = useStore()
@@ -24,11 +26,13 @@ function Shell() {
   const mene = apps.reduce((n, a) => n + gozleyen(a, user).length, 0)
   const nav = useNavigate()
   const [q, setQ] = useState('')
+  const { ac, setAc, ref } = useMenyu<HTMLElement>()
   const yeni = mails.filter(m => m.state === 'yeni').length
   return <div className="shell">
-    <aside className="side">
+    <aside className="side" ref={ref}>
       <Link to="/" className="brand"><b>Ombudsman Aparatı</b><span>Elektron sənəd dövriyyəsi</span></Link>
-      <nav aria-label="Əsas menyu">
+      <MenyuDuyme ac={ac} setAc={setAc} id="esas-menyu" say={mene + yeni + sorgu} />
+      <nav id="esas-menyu" className={ac ? 'ac' : ''} aria-label="Əsas menyu">
         <NavLink to="/" end><LayoutDashboard size={18} />İş masası</NavLink>
         <NavLink to="/mene"><InboxIcon size={18} />Mənə göndərilənlər{mene > 0 && <i>{mene}</i>}</NavLink>
         <NavLink to="/poct"><MailOpen size={18} />E-poçt qəbulu{yeni > 0 && <i>{yeni}</i>}</NavLink>
@@ -66,4 +70,4 @@ function Shell() {
     <div aria-live="polite" className="toast-wrap">{toast && <div className="toast"><CheckCircle2 size={18} />{toast}</div>}</div>
   </div>
 }
-createRoot(document.getElementById('root')!).render(<StrictMode><HashRouter><StoreProvider><Routes><Route path="/portal/*" element={<Portal />} /><Route path="*" element={<Shell />} /></Routes></StoreProvider></HashRouter></StrictMode>)
+createRoot(document.getElementById('root')!).render(<StrictMode><HashRouter><SehifeBasi /><StoreProvider><Routes><Route path="/portal/*" element={<Portal />} /><Route path="*" element={<Shell />} /></Routes></StoreProvider></HashRouter></StrictMode>)

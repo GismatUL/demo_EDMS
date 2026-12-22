@@ -15,15 +15,17 @@ import { ataAdi } from '../cavab'
 import { TEST_USER } from '../data/testUser'
 import type { Person } from '../data/types'
 import { InfoRequest, Visit } from './Services'
+import { MenyuDuyme, useMenyu } from '../components/Menyu'
 
 export default function Portal() {
   const { sessiya, portalCixis, personOf, toast } = useStore()
   const p = sessiya?.personId ? personOf(sessiya.personId) : null
+  const { ac, setAc, ref } = useMenyu<HTMLElement>()
   return <div className="portal">
     <div className="p-demo"><span>Prototip: nümunə məlumatlar</span><Link to="/beledci">Bələdçi</Link><Link to="/">Daxili sistemə keç</Link></div>
-    <header className="p-top"><div className="p-in"><Link to="/portal" className="p-brand"><b>Ombudsman Aparatı</b><span>Vətəndaş portalı</span></Link>
-      <nav aria-label="Portal menyusu"><NavLink to="/portal/kabinet">Şəxsi kabinet</NavLink><NavLink to="/portal/muraciet">Müraciət et</NavLink><NavLink to="/portal/sorgu">İnformasiya sorğusu</NavLink><NavLink to="/portal/qebul">Qəbula yazıl</NavLink></nav>
-      {sessiya ? <div className="p-kim"><span>{p?.fin ? adSoyad(p) : sessiya.email}</span><button className="btn small" onClick={portalCixis}><LogOut size={15} />Çıxış</button></div> : <Link className="btn" to="/portal/giris">Daxil ol</Link>}</div></header>
+    <header className="p-top" ref={ref}><div className="p-in"><Link to="/portal" className="p-brand"><b>Ombudsman Aparatı</b><span>Vətəndaş portalı</span></Link>
+      <nav id="portal-menyu" className={ac ? 'ac' : ''} aria-label="Portal menyusu"><NavLink to="/portal/kabinet">Şəxsi kabinet</NavLink><NavLink to="/portal/muraciet">Müraciət et</NavLink><NavLink to="/portal/sorgu">İnformasiya sorğusu</NavLink><NavLink to="/portal/qebul">Qəbula yazıl</NavLink></nav>
+      {sessiya ? <div className="p-kim"><span>{p?.fin ? adSoyad(p) : sessiya.email}</span><button className="btn small" onClick={portalCixis}><LogOut size={15} />Çıxış</button></div> : <Link className="btn" to="/portal/giris">Daxil ol</Link>}<MenyuDuyme ac={ac} setAc={setAc} id="portal-menyu" /></div></header>
     <main className="p-main"><Routes>
       <Route index element={<Home />} />
       <Route path="giris" element={<Login />} />

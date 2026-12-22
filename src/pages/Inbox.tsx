@@ -18,7 +18,7 @@ export default function Inbox() {
     <div className="head"><div><h1>Mənə göndərilənlər</h1><p>{user}</p></div><label className="chk sade"><input type="checkbox" checked={kohne} onChange={e => setKohne(e.target.checked)} />Tamamlananları da göstər</label></div>
     <div className="tabs">{TABLAR.map(([ad, t]) => <button key={ad} aria-pressed={tab === t} onClick={() => setTab(t)}>{ad}<span>{hamisi.filter(x => !t || x.y.tip === t).length}</span></button>)}</div>
     <div className="panel tbl"><div className="scroll">{!l.length ? <div className="empty"><h2>Gözləyən müraciət yoxdur</h2><p>Yuxarıdakı "İstifadəçi" siyahısından başqa əməkdaşın iş siyahısına keçə bilərsiniz.</p></div>
-      : <table><thead><tr><th>Göndərilmə növü</th><th>Müraciət</th><th>Müraciət edən</th><th>Göndərən və dərkənar</th><th>Status</th><th>Müddət</th><th /></tr></thead><tbody>
+      : <table className="kl kl-in"><thead><tr><th>Göndərilmə növü</th><th>Müraciət</th><th>Müraciət edən</th><th>Göndərən və dərkənar</th><th>Status</th><th>Müddət</th><th /></tr></thead><tbody>
         {l.map(({ a, y }) => { const p = personOf(a.personId), n = appsOf(p.id).length, g = y.hal === 'Gözləyir'; return <tr key={y.id}>
           <td className="nw"><span className={'yt ' + (y.tip === 'İcra üçün' ? 'esas' : '')}>{y.tip}</span></td>
           <td className="mz"><Link to={'/muracietler/' + a.id}>{g ? <b>{a.qisa}</b> : a.qisa}</Link><small>{a.no}</small>{a.yazisma?.at(-1)?.kimden === 'Vətəndaş' && <span className="say">Vətəndaşdan yeni məlumat</span>}</td>

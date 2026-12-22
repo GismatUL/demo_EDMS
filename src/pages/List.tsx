@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Download, List as Siyahi, Search, Users, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Download, List as Siyahi, SlidersHorizontal, Search, Users, X } from 'lucide-react'
 import { ElaqeTag, FinTag, Muddet, MuracietIzi, PersonLine, StatusTag } from '../components/ui'
 import { aciq, adSoyad, gecikib, meseleler, qalan, tekrar, tezlikle, useStore } from '../store'
 import { ICRACILAR, NOVLER, RAYONLAR, STATUSLAR, topicAd, TOPICS, USULLAR } from '../data/refs'
@@ -26,6 +26,7 @@ export default function List() {
   const [sp, setSp] = useSearchParams()
   const nav = useNavigate()
   const [aciqlar, setAciqlar] = useState<string[]>([])
+  const [fAc, setFAc] = useState(false)
   const g = (k: string) => sp.get(k) ?? ''
   const set = (k: string, v: string) => setSp(p => { const n = new URLSearchParams(p); v ? n.set(k, v) : n.delete(k); if (k !== 'seh') n.delete('seh'); return n }, { replace: true })
   const qrup = g('qrup') === '1'
@@ -54,6 +55,7 @@ export default function List() {
 
   const total = qrup ? groups.length : rows.length, pages = Math.max(1, Math.ceil(total / SAY)), pg = Math.min(pages, Number(g('seh')) || 1)
   const dilim = <T,>(l: T[]) => l.slice((pg - 1) * SAY, pg * SAY)
+  const secilen = FILTRLER.filter(k => k !== 'q' && g(k)).length
   const varFiltr = FILTRLER.some(k => g(k))
   const temizle = () => setSp(p => { const n = new URLSearchParams(p); FILTRLER.forEach(k => n.delete(k)); n.delete('seh'); return n })
   const sel = (k: string, label: string, opts: readonly (string | [string, string])[]) =>
@@ -75,8 +77,10 @@ export default function List() {
         <button aria-pressed={!qrup} onClick={() => set('qrup', '')}><Siyahi size={16} />Siyahı</button><button aria-pressed={qrup} onClick={() => set('qrup', '1')}><Users size={16} />Vətəndaş üzrə</button></div>
         <button className="btn" onClick={csv} disabled={!rows.length}><Download size={16} />Excel üçün CSV</button></div></div>
     <div className="tabs">{GORUNUS.map(([k, ad, f]) => <button key={k} aria-pressed={g('gorunus') === k} onClick={() => set('gorunus', k)}>{ad}<span>{filtered.filter(f).length}</span></button>)}</div>
-    <div className="filters">
+    <div className={'filters' + (fAc ? ' ac' : '')}>
       <div className="fs"><Search size={16} /><input aria-label="Siyahıda axtarış" placeholder="Ad, FİN, nömrə, məzmun" value={g('q')} onChange={e => set('q', e.target.value)} /></div>
+      <button type="button" className="btn m-fil" aria-expanded={fAc} onClick={() => setFAc(!fAc)}><SlidersHorizontal size={16} />Filtrlər{secilen > 0 && ` (${secilen})`}</button>
+      {!qrup && <select className="m-sira" aria-label="Sıralama" value={`${sk}-${sd}`} onChange={e => set('sira', e.target.value)}>{[['tarix-d', 'Əvvəlcə yenilər'], ['tarix-a', 'Əvvəlcə köhnələr'], ['ad-a', 'Ada görə, A–Z'], ['ad-d', 'Ada görə, Z–A'], ['muddet-a', 'Müddəti yaxın olanlar'], ['muddet-d', 'Müddəti uzaq olanlar']].map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>}
       {sel('movzu', 'Mövzu', TOPICS.map(t => [String(t.id), t.ad]))}{sel('status', 'Status', STATUSLAR)}{sel('nov', 'Növ', NOVLER)}{sel('usul', 'Üsul', USULLAR)}{sel('rayon', 'Rayon/şəhər', RAYONLAR)}{sel('icraci', 'İcraçı', ICRACILAR)}
       {sel('dovr', 'Dövr', [['7', 'Son 7 gün'], ['30', 'Son 30 gün'], ['90', 'Son 90 gün']])}
       <span className="dates"><input type="date" aria-label="Tarixdən" value={g('dan')} onChange={e => set('dan', e.target.value)} />–<input type="date" aria-label="Tarixədək" value={g('dek')} onChange={e => set('dek', e.target.value)} /></span>
@@ -84,16 +88,16 @@ export default function List() {
     </div>
     <div className="panel tbl"><div className="scroll">
       {!total ? <div className="empty"><h2>Bu şərtlərə uyğun müraciət yoxdur</h2><p>Filtrləri azaldın və ya başqa görünüş seçin.</p>{varFiltr && <button className="btn" onClick={temizle}>Filtrləri təmizlə</button>}</div>
-        : qrup ? <table className="grp"><thead><tr><th /><th>Vətəndaş</th><th>FİN</th><th className="r">Müraciət</th><th className="r">Məsələ</th><th className="r">Açıq</th><th>Son müraciət</th></tr></thead><tbody>
+        : qrup ? <table className="kl kl-qr"><thead><tr><th /><th>Vətəndaş</th><th>FİN</th><th className="r">Müraciət</th><th className="r">Məsələ</th><th className="r">Açıq</th><th>Son müraciət</th></tr></thead><tbody>
           {dilim(groups).map(([pid, l]) => {
             const p = personOf(pid), o = aciqlar.includes(pid), hamisi = appsOf(pid)
             return <Fragment key={pid}><tr className="click" onClick={() => setAciqlar(x => o ? x.filter(i => i !== pid) : [...x, pid])}>
               <td className="w1"><button className="ic" aria-expanded={o} aria-label={adSoyad(p) + ' müraciətləri'}>{o ? <ChevronDown size={17} /> : <ChevronRight size={17} />}</button></td>
-              <td><b>{adSoyad(p)}</b><small>{p.rayon}</small></td><td><FinTag p={p} /></td><td className="r"><b>{l.length}</b></td><td className="r">{meseleler(l).length}</td><td className="r">{l.filter(aciq).length}</td><td>{fmt(hamisi[0].date)}</td></tr>
+              <td><b>{adSoyad(p)}</b><small>{p.rayon}</small></td><td><FinTag p={p} /></td><td className="r" data-l="Müraciət"><b>{l.length}</b></td><td className="r" data-l="Məsələ">{meseleler(l).length}</td><td className="r" data-l="Açıq">{l.filter(aciq).length}</td><td data-l="Sonuncu">{fmt(hamisi[0].date)}</td></tr>
               {o && <tr className="ach"><td /><td colSpan={6}><MuracietIzi apps={hamisi} />
-                <table className="mini"><tbody>{l.map(a => <tr key={a.id}><td><Link to={'/muracietler/' + a.id}>{a.no}</Link></td><td>{fmt(a.date)}</td><td>{a.qisa}</td><td><ElaqeTag a={a} /></td><td><StatusTag s={a.status} /></td></tr>)}</tbody></table></td></tr>}</Fragment>
+                <table className="mini kx"><tbody>{l.map(a => <tr key={a.id}><td><Link to={'/muracietler/' + a.id}>{a.no}</Link></td><td>{fmt(a.date)}</td><td className="mz0">{a.qisa}</td><td><ElaqeTag a={a} /></td><td><StatusTag s={a.status} /></td></tr>)}</tbody></table></td></tr>}</Fragment>
           })}</tbody></table>
-          : <table><thead><tr><Th k="tarix">Qeydiyyat</Th><Th k="ad">Müraciət edən</Th><th>Məzmun</th><th>Əlaqə</th><th>Status</th><th>İcraçı</th><Th k="muddet">Müddət</Th></tr></thead><tbody>
+          : <table className="kl kl-mu"><thead><tr><Th k="tarix">Qeydiyyat</Th><Th k="ad">Müraciət edən</Th><th>Məzmun</th><th>Əlaqə</th><th>Status</th><th>İcraçı</th><Th k="muddet">Müddət</Th></tr></thead><tbody>
             {dilim(rows).map(a => { const p = personOf(a.personId); return <tr key={a.id} className="click" onClick={() => nav('/muracietler/' + a.id)}>
               <td className="nw"><Link to={'/muracietler/' + a.id} onClick={e => e.stopPropagation()}>{a.no}</Link><small>{fmt(a.date)}, {a.usul}</small></td>
               <td className="nw"><PersonLine p={p} say={appsOf(p.id).length} /></td><td className="mz">{a.qisa}<small>{topicAd(a.topicId)}</small></td>
