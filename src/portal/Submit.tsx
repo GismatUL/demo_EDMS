@@ -5,7 +5,7 @@ import { Field } from '../components/ui'
 import { aciq, adSoyad, useStore } from '../store'
 import { NOVLER, topicAd, TOPICS } from '../data/refs'
 import type { App, Nov } from '../data/types'
-import { fmt, TODAY } from '../util'
+import { addDays, fmt, TODAY } from '../util'
 import { ELAQE, merheleAd } from './data'
 
 export default function Submit() {
@@ -28,11 +28,11 @@ export default function Submit() {
     const elaveler = [f.tarix && `Hadisənin tarixi: ${fmt(f.tarix)}`, f.yer && `Yer: ${f.yer}`, f.kim !== 'Özüm' && `Kimin adından: ${f.kim}`].filter(Boolean).join('\n')
     setSon(portalMuraciet({ nov: f.nov as Nov, topicId: Number(f.topic), sub: f.sub, subyekt: f.subyekt.trim(), qisa: f.qisa.trim(), metn: f.metn.trim() + (elaveler ? '\n\n' + elaveler : ''), files }, qeyd)); scrollTo(0, 0)
   }
-  if (son) return <div className="p-kart orta"><span className="p-ok"><Check size={30} /></span><h1>Müraciətiniz qəbul olundu</h1><p>Qeydiyyat nömrəniz</p><p className="p-nomre">{son.no}</p><p>Vəziyyət dəyişdikdə e-poçt və SMS ilə məlumat alacaqsınız.</p><div className="acts"><Link className="btn primary" to={'/portal/kabinet/' + son.id}>Müraciəti izlə</Link><Link className="btn" to="/portal/kabinet">Müraciətlərim</Link></div></div>
+  if (son) return <div className="p-kart orta"><span className="p-ok"><Check size={30} /></span><h1>Müraciətiniz qəbul olundu</h1><p>Qeydiyyat nömrəniz</p><p className="p-nomre">{son.no}</p><p>Vəziyyət dəyişdikdə e-poçt və SMS ilə məlumat alacaqsınız.</p><div className="acts"><Link className="btn primary" to={'/portal/kabinet/' + son.id}>Müraciəti izlə</Link><Link className="btn" to="/portal/kabinet/muracietler">Müraciətlərim</Link></div></div>
   const secim = (k: 'bir_il' | 'mehkeme', sual: string) => <fieldset className={err[k] ? 'err' : ''}><legend>{sual}</legend><div className="p-sec2">{['Bəli', 'Xeyr'].map(v => <label key={v} className={f[k] === v ? 'on' : ''}><input type="radio" name={k} checked={f[k] === v} onChange={() => up({ [k]: v })} />{v}</label>)}</div>{err[k] && <em>{err[k]}</em>}</fieldset>
 
   return <div className="p-kart"><h1>Müraciət et</h1><ol className="p-adim">{['Uyğunluq', 'Müraciət', 'Yoxla və göndər'].map((s, i) => <li key={s} className={i === adim ? 'cari' : i < adim ? 'ok' : ''} aria-current={i === adim ? 'step' : undefined}>{s}</li>)}</ol>
-    {adim === 0 && <><div className="note mavi blk">Həyat və ya sağlamlıq üçün təhlükə varsa, dərhal <a href="tel:916"><b>{ELAQE.telefon}</b></a> nömrəsinə zəng edin.</div>
+    {adim === 0 && <><div className="p-num"><button type="button" onClick={() => up({ nov: 'Şikayət', bir_il: 'Xeyr', mehkeme: 'Xeyr', topic: '9', sub: 'Son haqq-hesabın verilməməsi', subyekt: 'İşəgötürən müəssisə', qisa: 'Son haqq-hesabım verilməyib', tarix: addDays(TODAY, -40), yer: 'Bakı şəhəri', metn: 'İşdən çıxarıldıqdan sonra son haqq-hesabım verilməyib. Müəssisəyə iki dəfə yazılı müraciət etmişəm, cavab almamışam. Hüququmun bərpasına kömək etməyinizi xahiş edirəm.' })}>Nümunə ilə doldur<span>Nümayiş üçün</span></button></div><div className="note mavi blk">Həyat və ya sağlamlıq üçün təhlükə varsa, dərhal <a href="tel:916"><b>{ELAQE.telefon}</b></a> nömrəsinə zəng edin.</div>
       <fieldset className={err.nov ? 'err' : ''}><legend>Nə göndərirsiniz?</legend><div className="radios">{NOVLER.map(n => <label key={n} className={f.nov === n ? 'on' : ''}><input type="radio" name="nov" checked={f.nov === n} onChange={() => up({ nov: n })} /><span><b>{n}</b>{{ 'Şikayət': 'Hüququm pozulub', 'Ərizə': 'Kömək və ya izah istəyirəm', 'Təklif': 'Təkmilləşdirmə təklif edirəm' }[n]}</span></label>)}</div>{err.nov && <em>{err.nov}</em>}</fieldset>
       {sik && <>{secim('bir_il', 'Pozuntudan və ya ondan xəbər tutduğunuz vaxtdan bir ildən çox keçib?')}{secim('mehkeme', 'Bu məsələ üzrə məhkəmə icraatı davam edir?')}</>}
       {xeber && <div className="note sari"><b>Bu müraciətə baxılmaya bilər.</b> Qaydalara görə bir ildən köhnə və ya məhkəmədə olan məsələlər araşdırılmır. Yenə də göndərə bilərsiniz, qərarı Aparat verir.</div>}</>}

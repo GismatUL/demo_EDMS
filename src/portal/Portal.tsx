@@ -1,27 +1,35 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowRight, CalendarDays, CheckCircle2, FileQuestion, FileText, GraduationCap, LogOut, Phone, Search } from 'lucide-react'
+import { ArrowRight, BadgeCheck, CalendarDays, CheckCircle2, FileQuestion, FileText, GraduationCap, LogOut, Phone, Search } from 'lucide-react'
 import '../portal.css'
 import { Field } from '../components/ui'
 import { adSoyad, useStore } from '../store'
 import { EMAIL_RE, FIN_RE, TEL_RE, TODAY } from '../util'
 import { BAXILMIR, ELAQE, izah, MERKEZLER, merheleAd } from './data'
 import Submit from './Submit'
-import { Cabinet, Track } from './Cabinet'
+import { MyApps, MyProfile, MyRequests, Notifications, Overview, Track } from './Cabinet'
+import { sexsGetir, tesdiqSorgusu } from '../api/client'
+import { ataAdi } from '../cavab'
+import { TEST_USER } from '../data/testUser'
+import type { Person } from '../data/types'
 import { InfoRequest, Visit } from './Services'
 
 export default function Portal() {
   const { sessiya, portalCixis, personOf, toast } = useStore()
   const p = sessiya?.personId ? personOf(sessiya.personId) : null
   return <div className="portal">
-    <div className="p-demo"><span>Prototip: bütün məlumatlar uydurmadır</span><Link to="/">Daxili sistemə keç</Link></div>
+    <div className="p-demo"><span>Prototip: nümunə məlumatlar</span><Link to="/beledci">Bələdçi</Link><Link to="/">Daxili sistemə keç</Link></div>
     <header className="p-top"><div className="p-in"><Link to="/portal" className="p-brand"><b>Ombudsman Aparatı</b><span>Vətəndaş portalı</span></Link>
-      <nav aria-label="Portal menyusu"><NavLink to="/portal/kabinet">Müraciətlərim</NavLink><NavLink to="/portal/muraciet">Müraciət et</NavLink><NavLink to="/portal/sorgu">İnformasiya sorğusu</NavLink><NavLink to="/portal/qebul">Qəbula yazıl</NavLink></nav>
+      <nav aria-label="Portal menyusu"><NavLink to="/portal/kabinet">Şəxsi kabinet</NavLink><NavLink to="/portal/muraciet">Müraciət et</NavLink><NavLink to="/portal/sorgu">İnformasiya sorğusu</NavLink><NavLink to="/portal/qebul">Qəbula yazıl</NavLink></nav>
       {sessiya ? <div className="p-kim"><span>{p?.fin ? adSoyad(p) : sessiya.email}</span><button className="btn small" onClick={portalCixis}><LogOut size={15} />Çıxış</button></div> : <Link className="btn" to="/portal/giris">Daxil ol</Link>}</div></header>
     <main className="p-main"><Routes>
       <Route index element={<Home />} />
       <Route path="giris" element={<Login />} />
-      <Route path="kabinet" element={<Qorunan><Cabinet /></Qorunan>} />
+      <Route path="kabinet" element={<Qorunan><Overview /></Qorunan>} />
+      <Route path="kabinet/muracietler" element={<Qorunan><MyApps /></Qorunan>} />
+      <Route path="kabinet/sorgular" element={<Qorunan><MyRequests /></Qorunan>} />
+      <Route path="kabinet/bildirisler" element={<Qorunan><Notifications /></Qorunan>} />
+      <Route path="kabinet/profil" element={<Qorunan><MyProfile /></Qorunan>} />
       <Route path="kabinet/:id" element={<Qorunan><Track /></Qorunan>} />
       <Route path="muraciet" element={<Qorunan><Submit /></Qorunan>} />
       <Route path="sorgu" element={<Qorunan><InfoRequest /></Qorunan>} />
@@ -48,7 +56,7 @@ function Home() {
   return <>
     <section className="p-hero"><div className="p-in">
       <div><h1>Hüququnuz pozulubsa, Ombudsmana buradan müraciət edin</h1><p>Müraciətinizi göndərin, hansı mərhələdə olduğunu izləyin və rəsmi cavabı burada alın. Müraciət pulsuzdur.</p>
-        <div className="acts"><Link className="btn primary big" to="/portal/muraciet">Müraciət et<ArrowRight size={18} /></Link><Link className="btn big" to="/portal/kabinet">Müraciətlərim</Link></div></div>
+        <div className="acts"><Link className="btn primary big" to="/portal/muraciet">Müraciət et<ArrowRight size={18} /></Link><Link className="btn big" to="/portal/kabinet">Şəxsi kabinet</Link></div></div>
       <form className="p-izle" onSubmit={yoxla}><h2>Müraciətimi yoxla</h2><p>Poçt, e-poçt və ya qəbulda verdiyiniz müraciəti də yoxlaya bilərsiniz.</p>
         <Field label="Qeydiyyat nömrəsi"><input value={no} placeholder="2-34/1-4325/2026" onChange={e => { setNo(e.target.value); setRes(null) }} /></Field><Field label="FİN"><input value={fin} maxLength={7} autoComplete="off" onChange={e => { setFin(e.target.value); setRes(null) }} /></Field>
         <button className="btn dark full" disabled={!no.trim() || !fin.trim()}><Search size={17} />Yoxla</button>
@@ -78,29 +86,33 @@ function Login() {
   return <form className="p-kart dar" onSubmit={davam} noValidate><h1>Portala giriş</h1>
     {adim === 1 ? <><p>E-poçt ünvanınıza birdəfəlik kod göndəriləcək. Aparata əvvəl e-poçtla yazmısınızsa, həmin ünvandan istifadə edin.</p>
       <Field label="E-poçt" err={err}><input type="email" autoFocus autoComplete="email" value={email} onChange={e => { setEmail(e.target.value); setErr('') }} /></Field><button className="btn primary big full">Kod göndər</button>
-      <div className="p-num"><b>Nümunə hesablar</b>{[['vetendas0@example.com', 'Vaqif, 20 müraciəti var'], ['n.yeni@example.com', 'Nigar, yalnız e-poçtla yazıb'], ['aytan.s@example.com', 'Aytən, yeni istifadəçi']].map(([m, t]) => <button type="button" key={m} onClick={() => { setEmail(m); setErr('') }}>{m}<span>{t}</span></button>)}</div></>
+      <div className="p-num"><b>Nümunə hesablar</b>{[[TEST_USER.email, 'Test istifadəçi, ilk giriş'], ['vetendas0@example.com', 'Vaqif, 20 müraciəti var'], ['n.yeni@example.com', 'Nigar, yalnız e-poçtla yazıb'], ['aytan.s@example.com', 'Aytən, yeni istifadəçi']].map(([m, t]) => <button type="button" key={m} onClick={() => { setEmail(m); setErr('') }}>{m}<span>{t}</span></button>)}</div></>
       : <><p>{email.trim()} ünvanına kod göndərildi. Kod 10 dəqiqə etibarlıdır.</p><Field label="Birdəfəlik kod" err={err} hint="Nümunə kod: 123456"><input inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6} value={kod} onChange={e => { setKod(e.target.value.replace(/\D/g, '')); setErr('') }} /></Field><button className="btn primary big full">Daxil ol</button><button type="button" className="btn link" onClick={() => { setAdim(1); setErr(''); setKod('') }}>Başqa ünvan</button></>}
   </form>
 }
 
+/** İlk giriş: vətəndaş FİN və doğum tarixini yazır, qalanını reyestr API-si doldurur. */
 function Profile() {
   const { profilTamamla } = useStore()
-  const [f, setF] = useState({ fin: '', soyad: '', ad: '', dogum: '', tel: '' }), [err, setErr] = useState<Record<string, string>>({})
-  const up = (k: keyof typeof f, v: string) => { setF({ ...f, [k]: v }); setErr(e => ({ ...e, [k]: '', umumi: '' })) }
-  const yolla = (e: FormEvent) => {
-    e.preventDefault(); const n: Record<string, string> = {}
+  const [f, setF] = useState({ fin: '', dogum: '', tel: '' }), [p, setP] = useState<Person | null>(null), [yuk, setYuk] = useState(false), [err, setErr] = useState<Record<string, string>>({})
+  const up = (k: keyof typeof f, v: string) => { setF({ ...f, [k]: v }); if (k !== 'tel') setP(null); setErr(e => ({ ...e, [k]: '', umumi: '' })) }
+  const yolla = async (e: FormEvent) => {
+    e.preventDefault(); if (yuk) return
+    const n: Record<string, string> = {}
     if (!FIN_RE.test(f.fin)) n.fin = 'FİN 7 simvoldan ibarət olmalıdır'
-    if (!f.soyad.trim()) n.soyad = 'Soyadı daxil edin'
-    if (!f.ad.trim()) n.ad = 'Adı daxil edin'
     if (!f.dogum) n.dogum = 'Doğum tarixini daxil edin'
-    if (!TEL_RE.test(f.tel)) n.tel = 'Nömrəni 0501112233 formatında daxil edin'
-    if (!Object.keys(n).length) { const x = profilTamamla(f); if (x) n.umumi = x; else return }
-    setErr(n)
+    if (p && !TEL_RE.test(f.tel)) n.tel = 'Nömrəni 0501112233 formatında daxil edin'
+    setErr(n); if (Object.keys(n).length) return
+    if (p) return profilTamamla(p, f.tel)
+    setYuk(true); const r = await sexsGetir(tesdiqSorgusu(f.fin, f.dogum)); setYuk(false)
+    // Hansı sahənin səhv olduğu deyilmir ki, başqasının məlumatı öyrənilə bilməsin
+    if (r) setP(r); else setErr({ umumi: 'Bu FİN və doğum tarixi üzrə məlumat tapılmadı. Şəxsiyyət vəsiqəsindəki kimi yazdığınızı yoxlayın.' })
   }
-  return <form className="p-kart" onSubmit={yolla} noValidate><h1>Şəxsi məlumatlarınızı tamamlayın</h1><p>Müraciətlərinizin sizə aid olduğunu müəyyən etmək üçün bu məlumat məcburidir. Məlumat şəxsiyyət reyestri ilə tutuşdurulur.</p>
-    <div className="form two"><Field label="FİN" req err={err.fin} hint="Şəxsiyyət vəsiqəsindəki 7 simvollu kod"><input value={f.fin} maxLength={7} autoComplete="off" onChange={e => up('fin', e.target.value.replace(/[iıİ]/g, 'I').toUpperCase().replace(/[^A-Z0-9]/g, ''))} /></Field><Field label="Doğum tarixi" req err={err.dogum}><input type="date" max={TODAY} value={f.dogum} onChange={e => up('dogum', e.target.value)} /></Field>
-      <Field label="Soyadı" req err={err.soyad}><input value={f.soyad} onChange={e => up('soyad', e.target.value)} /></Field><Field label="Adı" req err={err.ad}><input value={f.ad} onChange={e => up('ad', e.target.value)} /></Field><Field label="Mobil" req err={err.tel} hint="Bildirişlər SMS ilə də göndərilir"><input value={f.tel} inputMode="tel" placeholder="0501112233" maxLength={10} onChange={e => up('tel', e.target.value)} /></Field></div>
-    {err.umumi && <p className="yerr" role="alert">{err.umumi}</p>}<button className="btn primary big">Təsdiqlə</button>
-    <div className="p-num"><b>Nümunə məlumat</b>{[['5NMN555', 'Kərimli', 'Nigar', '1988-03-14', '0500000055'], ['5NMN777', 'Səfərova', 'Aytən', '1990-06-11', '0500000090']].map(([fin, soyad, ad, dogum, tel]) => <button type="button" key={fin} onClick={() => { setF({ fin, soyad, ad, dogum, tel }); setErr({}) }}>{soyad} {ad}<span>{fin}</span></button>)}</div>
+  return <form className="p-kart" onSubmit={yolla} noValidate><h1>Şəxsi məlumatlarınızı tamamlayın</h1><p>FİN və doğum tarixinizi yazın, qalan məlumat reyestrdən gətiriləcək. Bu addım məcburidir və bir dəfə edilir.</p>
+    <div className="form two"><Field label="FİN" req err={err.fin} hint="Şəxsiyyət vəsiqəsindəki 7 simvollu kod"><input value={f.fin} maxLength={7} disabled={yuk} autoComplete="off" onChange={e => up('fin', e.target.value.replace(/[iıİ]/g, 'I').toUpperCase().replace(/[^A-Z0-9]/g, ''))} /></Field><Field label="Doğum tarixi" req err={err.dogum}><input type="date" max={TODAY} disabled={yuk} value={f.dogum} onChange={e => up('dogum', e.target.value)} /></Field></div>
+    <div aria-live="polite">{p && <div className="p-rey"><p><BadgeCheck size={18} /><b>Məlumat reyestrdən gətirildi</b></p><dl><dt>Soyadı</dt><dd>{p.soyad}</dd><dt>Adı</dt><dd>{p.ad}</dd><dt>Ata adı</dt><dd>{ataAdi(p)}</dd><dt>Cinsi</dt><dd>{p.cins}</dd><dt>Qeydiyyat ünvanı</dt><dd>{p.rayon}, {p.unvan}</dd></dl></div>}</div>
+    {p && <Field label="Mobil" req err={err.tel} hint="Bildirişlər SMS ilə də göndərilir"><input value={f.tel} inputMode="tel" placeholder="0501112233" maxLength={10} onChange={e => up('tel', e.target.value)} /></Field>}
+    {err.umumi && <p className="yerr" role="alert">{err.umumi}</p>}<button className="btn primary big" disabled={yuk}>{p ? 'Təsdiqlə və davam et' : yuk ? 'Yoxlanılır…' : 'Məlumatlarımı gətir'}</button>
+    {!p && <div className="p-num"><b>Nümunə məlumat</b>{[[TEST_USER.fin!, TEST_USER.dogum, TEST_USER.tel, 'Test istifadəçi'], ['5NMN555', '1988-03-14', '0500000055', 'Kərimli Nigar'], ['5NMN777', '1990-06-11', '0500000090', 'Səfərova Aytən']].map(([fin, dogum, tel, ad]) => <button type="button" key={fin} disabled={yuk} onClick={() => { setF({ fin, dogum, tel }); setErr({}) }}>{ad}<span>{fin}</span></button>)}</div>}
   </form>
 }

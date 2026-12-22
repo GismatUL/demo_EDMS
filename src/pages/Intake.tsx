@@ -28,14 +28,14 @@ export default function Intake() {
 }
 
 function Mektub({ m }: { m: Mail }) {
-  const { personOf, appsOf, apps, register, updateMail, notify } = useStore()
+  const { people, personOf, appsOf, apps, register, updateMail, notify } = useStore()
   const oxsar = m.oxsar ? apps.find(a => a.id === m.oxsar!.appId) : undefined
   const kok = oxsar ? (tekrar(oxsar) ? oxsar.esasId! : oxsar.id) : null
   const [f, setF] = useState(m.teklif)
   const [e, setE] = useState<Elaqe>(oxsar ? 'Təkrar' : 'İlkin')
   const [sorgu, setSorgu] = useState(false)
   const [metn, setMetn] = useState(`Hörmətli müraciətçi,\n\n"${m.subject}" mövzulu məktubunuz daxil olub. Müraciətinizə baxılması üçün aşağıdakı məlumatı bu məktuba cavab olaraq göndərməyinizi xahiş edirik:\n\n1. Ad, soyad, ata adı\n2. FİN\n3. Əlaqə nömrəsi\n4. Yaşayış ünvanı\n\nBu məlumatı vətəndaş portalında (portal.ombudsman.az) həmin e-poçt ünvanı ilə daxil olaraq da təqdim edə bilərsiniz.\n\nHörmətlə,\nOmbudsman Aparatı`)
-  const p: Person = m.personId ? personOf(m.personId) : { ...(REYESTR.find(x => x.fin && x.fin === m.tapilan.fin) ?? { id: 'mail-' + m.id, fin: null, ad: '', soyad: '', ata: '', cins: '' as const, dogum: '', rayon: '', unvan: '', tel: '', verified: false }), email: m.from, ...(m.tapilan.tel ? { tel: m.tapilan.tel } : {}) }
+  const p: Person = m.personId ? personOf(m.personId) : { ...(people.find(x => x.fin && x.fin === m.tapilan.fin) ?? REYESTR.find(x => x.fin && x.fin === m.tapilan.fin) ?? { id: 'mail-' + m.id, fin: null, ad: '', soyad: '', ata: '', cins: '' as const, dogum: '', rayon: '', unvan: '', tel: '', verified: false }), email: m.from, ...(m.tapilan.tel ? { tel: m.tapilan.tel } : {}) }
   const evvelki = m.personId ? appsOf(m.personId) : []
   const bitib = m.state === 'qeydiyyatda' || m.state === 'müraciət deyil', deyil = f.eminlik < 50
   const app = apps.find(a => a.id === m.appId)

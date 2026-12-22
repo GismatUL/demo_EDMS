@@ -2,7 +2,7 @@
 
 ## Vətəndaş müraciətləri – klikləyə bilən prototip
 
-React + TypeScript + Vite. Backend yoxdur: bütün məlumatlar uydurmadır və yaddaşda saxlanılır (səhifəni yeniləyəndə sıfırlanır).
+React + TypeScript + Vite. Məlumat bazası yoxdur: test istifadəçisindən başqa bütün məlumatlar uydurmadır və yaddaşda saxlanılır (səhifəni yeniləyəndə sıfırlanır).
 
 - Təqdimat üçün: `dist/index.html` faylını brauzerdə açın (server və internet lazım deyil).
 - İnkişaf üçün: `npm install`, sonra `npm run dev`.
@@ -25,3 +25,28 @@ Portal və daxili sistem eyni məlumatdan istifadə edir: portaldan göndərilə
 - Əlaqə məlumatı, mərkəzlər və baxılmayan müraciətlərin siyahısı ombudsman.az saytından götürülüb (22.12.2026) və təsdiqlənməlidir.
 - Qəbula onlayn yazılma, qəbul saatlarının bölgüsü və yazışma təklifdir: hazırkı saytda belə xidmət tapılmayıb.
 - SMS, e-poçt, birdəfəlik kod və reyestr yoxlaması təqlid olunur.
+
+Şəxsi kabinetin bölmələri: İcmal, Müraciətlər, Sorğular və qəbul, Bildirişlər, Profilim.
+
+## Bələdçi (`#/beledci`)
+
+Müraciətin yolu, nümayiş ardıcıllığı və demo API-nin sınağı bir səhifədədir. Yan menyudan və portalın yuxarısından açılır.
+
+## Demo reyestr API-si
+
+`npm run dev` və `npm run preview` ilə birlikdə işləyir. `dist/index.html` birbaşa açılanda eyni cavabı brauzer özü hazırlayır.
+
+| Sorğu | Kim üçün | Şərt |
+|---|---|---|
+| `GET /api/v1/persons/{fin}` | Daxili sistem | `X-Demo-Key: daxili-sistem` başlığı |
+| `POST /api/v1/persons/verify` | Portal | `{ "fin", "birthDate" }` birlikdə uyğun gəlməlidir |
+
+```bash
+curl -H "X-Demo-Key: daxili-sistem" http://localhost:4173/api/v1/persons/5NMN777
+```
+
+Portalda FİN tək kifayət etmir: əks halda hər kəs başqasının ünvanını və doğum tarixini öyrənə bilərdi. Açar yalnız nümayiş üçündür, real sistemdə serverlərarası autentifikasiya, sorğu limiti və audit lazımdır.
+
+## Test istifadəçisi
+
+Məlumat `test-user.json` faylındadır və sahibinin razılığı ilə istifadə olunur. Başqa şəxslə sınamaq üçün faylı dəyişib yenidən yığın. Faylı silsəniz, uydurma şəxs (`5NMN888`) işlədilir.

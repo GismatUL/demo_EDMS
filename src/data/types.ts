@@ -15,6 +15,8 @@ export interface Person {
   tel: string
   email: string
   verified: boolean
+  /** Portal bildirişlərinin üsulu */
+  bildiris?: string[]
 }
 
 export interface Hadise { date: string; kim: string; ne: string }

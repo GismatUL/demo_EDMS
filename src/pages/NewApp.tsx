@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, BadgeCheck, LoaderCircle, Paperclip, Search, X } from 'lucide-react'
 import { ElaqeTag, Field, MuracietIzi, Panel, StatusTag } from '../components/ui'
 import { adSoyad, meseleler, tekrar, useStore } from '../store'
-import { REYESTR } from '../data/seed'
+import { finSorgusu, sexsGetir } from '../api/client'
+import { TEST_USER } from '../data/testUser'
 import { YonForm } from '../components/Yonlendirme'
 import { bosDraft, yoxla } from '../routing'
 import { NOVLER, QRUPLAR, RAHBARLER, RAYONLAR, TOPICS, USULLAR } from '../data/refs'
@@ -36,10 +37,13 @@ export default function NewApp() {
 
   const doldur = (x: Person) => { setFound(x); setFin(x.fin ?? ''); setFinYox(!x.fin); setAxtaris(x.fin ? 'tapildi' : 'bos'); setP({ ad: x.ad, soyad: x.soyad, ata: x.ata, cins: x.cins, dogum: x.dogum, rayon: x.rayon, unvan: x.unvan, tel: x.tel, email: x.email }); setErr({}); setLink({ e: 'İlkin', id: null }) }
   const sifirla = () => { req.current++; if (found) { setFound(null); setP(BOS); setLink({ e: 'İlkin', id: null }) } setAxtaris('bos') }
-  const axtar = () => {
+  const axtar = async () => {
     if (!FIN_RE.test(fin)) return setErr(e => ({ ...e, fin: 'FİN 7 simvoldan ibarət olmalıdır, I və O hərfləri işlədilmir' }))
     const n = ++req.current; setAxtaris('yuk'); setErr(e => ({ ...e, fin: '' }))
-    setTimeout(() => { if (n !== req.current) return; const x = [...people, ...REYESTR].find(y => y.fin === fin); x ? doldur(x) : setAxtaris('yoxdur') }, 700)
+    const r = await sexsGetir(finSorgusu(fin))
+    if (n !== req.current) return
+    const x = people.find(y => y.fin === fin) ?? r
+    x ? doldur(x) : setAxtaris('yoxdur')
   }
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -78,7 +82,7 @@ export default function NewApp() {
     <div className="head"><div><h1>Yeni müraciət</h1><p>Nömrə qeydiyyat anında verilir</p></div><div className="acts"><Link className="btn" to="/muracietler">Ləğv et</Link><button className="btn primary">Qeydiyyata al</button></div></div>
     <div className="g21"><div className="stack">
       <Panel title="Müraciət edən">
-        <div className="finbox"><Field label="FİN" req={!finYox} err={err.fin} hint="Nümunə üçün: 5NMN001 (20 müraciəti var) və ya 5NMN777 (yeni şəxs)">
+        <div className="finbox"><Field label="FİN" req={!finYox} err={err.fin} hint={`Nümunə üçün: 5NMN001 (20 müraciəti var), 5NMN777 (yeni şəxs), ${TEST_USER.fin} (test istifadəçi)`}>
           <span className="finrow"><input value={fin} maxLength={7} disabled={finYox} autoComplete="off" spellCheck={false} placeholder="7 simvol" onChange={e => { sifirla(); setFin(e.target.value.replace(/[iıİ]/g, 'I').toUpperCase().replace(/[^A-Z0-9]/g, '')); setErr(x => ({ ...x, fin: '' })) }} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); axtar() } }} />
             <button type="button" className="btn dark" disabled={finYox || axtaris === 'yuk'} onClick={axtar}>{axtaris === 'yuk' ? <LoaderCircle size={17} className="spin" /> : <Search size={17} />}Reyestrdə axtar</button></span></Field>
           <label className="chk"><input type="checkbox" checked={finYox} onChange={e => { sifirla(); if (e.target.checked) setYon(y => ({ ...y, setirler: y.setirler.filter(s => s.tip === 'Baxılma üçün' || s.tip === 'Məlumat üçün') })); setFinYox(e.target.checked); setFin(''); setErr(x => ({ ...x, fin: '' })) }} />FİN təqdim edilməyib</label></div>

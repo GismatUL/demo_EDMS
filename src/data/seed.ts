@@ -3,8 +3,9 @@ import { ICRACILAR, RAYONLAR, TOPICS } from './refs'
 import { SABLONLAR } from '../cavab'
 import { HUQUQLAR } from './huquq'
 import { addDays, TODAY } from '../util'
+import { TEST_USER } from './testUser'
 
-// Bütün şəxslər, FİN-lər, nömrələr və müraciətlər uydurmadır.
+// Bütün şəxslər, FİN-lər, nömrələr və müraciətlər uydurmadır (test istifadəçisi üçün bax: testUser.ts).
 let s = 20261222
 const rnd = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296 }
 const pick = <T,>(a: readonly T[]) => a[Math.floor(rnd() * a.length)]
@@ -36,6 +37,7 @@ const people: Person[] = [
 ]
 // Bir neçə şəxsin FİN-i hələ alınmayıb
 for (const i of [11, 24, 38, 52]) Object.assign(people[i], { fin: null, verified: false, dogum: '', unvan: '' })
+people.push(TEST_USER)
 
 /** İAMAS sorğusunu təqlid edir: bazada hələ olmayan şəxs */
 export const REYESTR: Person[] = [
@@ -101,7 +103,14 @@ for (let i = 3; i < 70; i++) {
   }
 }
 
+// Portal kabinetinin nümunəsi: üç müraciət üç fərqli mərhələdə. Əsas nümunələrin id-ləri dəyişməsin deyə sıralamadan sonra əlavə olunur.
+const testApps = () => {
+  add('pt', 27, 36, 'İcra olunub', 'İlkin', { nov: 'Şikayət', usul: 'E-mail', icraci: 'İcraçı A.' })
+  add('pt', 8, 42, 'İcradadır', 'İlkin', { nov: 'Şikayət', usul: 'E-mail', icraci: 'İcraçı C.', qisa: 'Pay torpağının sənədləşdirilməməsi', sub: 'Sənədləşmə problemi', subyekt: 'Bələdiyyə' })
+  add('pt', 0, 32, 'Qeydiyyata alınıb', 'İlkin', { nov: 'Ərizə', usul: 'Onlayn', qisa: 'Dərman preparatı ilə təmin olunmaması', sub: 'Dərman preparatları ilə təmin', subyekt: 'Şəhər poliklinikası' })
+}
 raw.sort((a, b) => a.date.localeCompare(b.date))
+testApps()
 /** Nömrə formatı şərtidir: Nazirlər Kabinetinin qərarı ilə dəqiqləşdirilməlidir. */
 export const nomre = (topicId: number, seq: number, date: string) => `2-${topicId}/1-${seq}/${date.slice(0, 4)}`
 
@@ -144,6 +153,11 @@ const apps: App[] = raw.map((r, i) => {
   return app
 })
 for (const a of apps) if (a.elaqe !== 'İlkin') a.esasId = apps.find(b => b.personId === a.personId && b.topicId === a.topicId && b.elaqe === 'İlkin')?.id ?? null
+// Nömrələr tarix ardıcıllığı ilə verilir
+;[...apps].sort((a, b) => a.date.localeCompare(b.date)).forEach((a, i) => { a.no = nomre(a.topicId, 4210 + i, a.date) })
+const torpaq = apps.find(a => a.personId === 'pt' && a.topicId === 42)!
+torpaq.yazisma = [{ kimden: 'Aparat', metn: 'Torpaq payına hüququnuzu təsdiq edən sənədin surətini göndərin.', tarix: addDays(TODAY, -2) }]
+torpaq.tarixce.push({ date: addDays(TODAY, -2), kim: 'İcraçı C.', ne: 'Vətəndaşdan əlavə məlumat istənildi' })
 
 const son = (pid: string, t: number) => apps.filter(a => a.personId === pid && a.topicId === t).at(-1)!.id
 const tk = (topicId: number, sub: string, subyekt: string, qisa: string, eminlik: number, nov: Nov = 'Şikayət') => ({ topicId, sub, subyekt, qisa, eminlik, nov })

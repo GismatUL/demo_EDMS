@@ -1,7 +1,7 @@
 import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
-import { CheckCircle2, FileText, Globe, MessagesSquare, Inbox as InboxIcon, LayoutDashboard, MailOpen, Plus, Search } from 'lucide-react'
+import { BookOpen, CheckCircle2, FileText, Globe, MessagesSquare, Inbox as InboxIcon, LayoutDashboard, MailOpen, Plus, Search } from 'lucide-react'
 import '@fontsource-variable/source-sans-3/index.css'
 import './styles.css'
 import { StoreProvider, useStore } from './store'
@@ -13,6 +13,7 @@ import Reply from './pages/Reply'
 import Intake from './pages/Intake'
 import Inbox from './pages/Inbox'
 import PortalRequests from './pages/PortalRequests'
+import Guide from './pages/Guide'
 import Portal from './portal/Portal'
 import { EMEKDASLAR } from './data/refs'
 import { gozleyen } from './routing'
@@ -33,6 +34,7 @@ function Shell() {
         <NavLink to="/poct"><MailOpen size={18} />E-poçt qəbulu{yeni > 0 && <i>{yeni}</i>}</NavLink>
         <NavLink to="/muracietler"><FileText size={18} />Vətəndaş müraciətləri</NavLink>
         <NavLink to="/portal-sorgulari"><MessagesSquare size={18} />Portal sorğuları{sorgu > 0 && <i>{sorgu}</i>}</NavLink>
+        <NavLink to="/beledci"><BookOpen size={18} />Bələdçi</NavLink>
         <Link to="/portal" className="p-kec"><Globe size={18} />Vətəndaş portalını aç</Link>
       </nav>
       <div className="next"><h3>Növbəti mərhələlər</h3><p>Təşkilat müraciətləri</p><p>Xaric olan sənədlər</p><p>Hesabatlar</p><p>İnzibatçı paneli</p></div>
@@ -42,7 +44,7 @@ function Shell() {
         <form role="search" onSubmit={e => { e.preventDefault(); nav('/muracietler?q=' + encodeURIComponent(q.trim())) }}>
           <Search size={17} /><input value={q} onChange={e => setQ(e.target.value)} aria-label="Bütün müraciətlərdə axtarış" placeholder="Ad, FİN, telefon və ya qeydiyyat nömrəsi" />
         </form>
-        <span className="demo">Prototip: bütün məlumatlar uydurmadır</span>
+        <span className="demo">Prototip: nümunə məlumatlar</span>
         <label className="usr">İstifadəçi<select value={user} onChange={e => setUser(e.target.value)}>{EMEKDASLAR.map(g => <optgroup key={g.qrup} label={g.qrup}>{g.adlar.map(x => <option key={x}>{x}</option>)}</optgroup>)}</select></label>
         <Link className="btn primary" to="/muracietler/yeni"><Plus size={17} />Yeni müraciət</Link>
       </header>
@@ -52,6 +54,7 @@ function Shell() {
           <Route path="/mene" element={<Inbox />} />
           <Route path="/poct" element={<Intake />} />
           <Route path="/portal-sorgulari" element={<PortalRequests />} />
+          <Route path="/beledci" element={<Guide />} />
           <Route path="/muracietler" element={<List />} />
           <Route path="/muracietler/yeni" element={<NewApp />} />
           <Route path="/muracietler/:id/cavab" element={<Reply />} />

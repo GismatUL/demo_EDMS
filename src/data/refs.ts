@@ -16,7 +16,7 @@ export const topicAd = (id: number) => TOPICS.find(t => t.id === id)?.ad ?? '—
 export const USULLAR = ['E-mail', 'Poçtla', 'Qəbulda (yazılı)', 'Qəbulda (şifahi)', 'Çağrı mərkəzi', 'Onlayn', 'Yerlərdə qəbul', 'Poçt qutusu', 'Telegram', 'Faksla', 'Kollektiv', 'Sayt', 'RSD']
 export const NOVLER = ['Ərizə', 'Şikayət', 'Təklif'] as const
 export const STATUSLAR = ['Qeydiyyata alınıb', 'FİN gözlənilir', 'Baxılmadadır', 'İcradadır', 'Vizadadır', 'İmzadadır', 'İcra olunub'] as const
-export const RAYONLAR = ['Bakı şəhəri', 'Binəqədi rayonu', 'Xətai rayonu', 'Nizami rayonu', 'Yasamal rayonu', 'Sabunçu rayonu', 'Sumqayıt şəhəri', 'Gəncə şəhəri', 'Şəki şəhəri', 'Quba rayonu', 'Bərdə rayonu', 'Ağdam rayonu', 'Şəmkir rayonu', 'Göyçay rayonu', 'Füzuli rayonu', 'Abşeron rayonu']
+export const RAYONLAR = ['Bakı şəhəri', 'Binəqədi rayonu', 'Xətai rayonu', 'Nizami rayonu', 'Yasamal rayonu', 'Sabunçu rayonu', 'Sumqayıt şəhəri', 'Gəncə şəhəri', 'Şəki şəhəri', 'Quba rayonu', 'Bərdə rayonu', 'Ağdam rayonu', 'Şəmkir rayonu', 'Göyçay rayonu', 'Füzuli rayonu', 'Abşeron rayonu', 'Ağdaş rayonu', 'Lənkəran şəhəri', 'Masallı rayonu']
 export const QRUPLAR = ['Məcburi köçkün', 'Qaçqın', 'Şəhid ailəsi', 'Müharibə veteranı', 'Pensiyaçı', 'Ahıl', 'Əlillik-digər', 'Həbs olunmuş şəxs', 'Məhkum', 'Miqrant', 'Uşaq-digər']
 export const ICRACILAR = ['İcraçı A.', 'İcraçı B.', 'İcraçı C.', 'İcraçı D.', 'İcraçı E.']
 export const RAHBARLER = ['Ombudsman', 'Aparat rəhbəri', 'Şöbə müdiri']
